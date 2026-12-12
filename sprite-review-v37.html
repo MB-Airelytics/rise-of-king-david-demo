@@ -1,0 +1,68 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>King David — v37 sprite review</title><style>body{background:#102634;color:#ffe0a0;font:16px Georgia;margin:16px}canvas{width:100%;max-width:900px;image-rendering:pixelated;border:1px solid #be9860}p{max-width:850px}button{background:#284451;color:#fff;border:1px solid gold;padding:8px 12px;border-radius:5px}</style><h1>Character library — v0.37</h1><p>Provisional in-game sprites, rendered from the same source as v37. Columns show front, back, right and left. Samuel is library-only. Animation is a preview, not a playtest.</p><button id="walk">Toggle walking preview</button><p><canvas id="sheet" width="480" height="870"></canvas></p><script>const g=document.querySelector('#sheet').getContext('2d');let tick=0,walking=false;function r(x,y,w,h,c){g.fillStyle=c;g.fillRect(x|0,y|0,w,h)}const HERO_PALETTE={K:'#30221e',H:'#593424',h:'#965938',B:'#b96938',S:'#d99257',s:'#f5bd7b',E:'#2d211e',R:'#9e302a',r:'#db5341',T:'#b4a17e',t:'#ead7a9',L:'#795232',l:'#bd874a',D:'#46332a'};
+const HERO_ROWS={
+ south:['.....KKKKK....','...KKHHHHHK...','..KHHhhhHHHK..','..KBBBBBBBBK..','..KHssssssHK..','..KHsEssEsHK..','...KssSSssK...','....KssssK....','...KRrrrrRK...','..KRrTTTTrRK..','..KSttttttSK..','..KSttLtttSK..','...KLLlLLLK...','...KttttttK...','...KttTTttK...','....KS..SK....','....KD..DK....','...KDD..DDK...'],
+ north:['.....KKKKK....','...KKHHHHHK...','..KHHhhhHHHK..','..KHHhHhHHHK..','..KHHHHHHHHK..','..KHHHHHHHHK..','...KHHHHHHK...','....KHHHHK....','...KRrrrrRK...','..KRRrrrrRRK..','..KSRrrrrRSK..','..KSRrrrrRSK..','...KRrrrrRK...','...KRRrrRRK...','...KttTTttK...','....KS..SK....','....KD..DK....','...KDD..DDK...'],
+ east:['.....KKKKK....','...KKHHHHHK...','..KHHhhhHHHK..','..KHBBBBBBBK..','..KHHHssssSK..','..KHHHssEsSK..','...KHHssssSK..','....KssssK....','...KRrrrRK....','..KRRrTTTK....','..KRRtttTSK...','...KRttLTSK...','...KRRLLlK....','...KRttttK....','....KttTTK....','....KS..SK....','....KD..DK....','...KDD..DDK...']
+};
+// Provisional pixel-art production candidates, not final approved sprites.
+const DAVID_STAGES={
+ shepherd:{label:'Shepherd',palette:{},height:2,width:2},
+ warrior:{label:'Young warrior',palette:{T:'#a38e6d',t:'#dec8a1',L:'#563c2d',l:'#c19a59',R:'#902b29',r:'#d64c3a'},height:2.1,width:2},
+ leader:{label:'Wilderness leader',palette:{H:'#513021',h:'#855037',T:'#9e8b71',t:'#d8c4a1',L:'#5c3d2c',l:'#b78650',R:'#812b2b',r:'#c64a39'},height:2.2,width:2.1},
+ king:{label:'King David',palette:{H:'#513021',h:'#855037',T:'#c3a36d',t:'#f2dfb2',L:'#764524',l:'#e0b65c',R:'#822c2d',r:'#d54d3c'},height:2.2,width:2.1},
+ companion:{label:'Mighty man',palette:{R:'#76643c',r:'#af9858',H:'#49382a',h:'#76583d'},height:2.1,width:2}
+};
+function davidStage(){return mighty>=2?'companion':judahKing?'king':chapterIVDone?'leader':chapterIIDone?'warrior':'shepherd'}
+function heroSpriteRows(face,stage){const source=HERO_ROWS[face==='west'?'east':face];if(stage==='shepherd'||stage==='companion')return source;
+return source.map((line,j)=>{let a=[...line];const set=(i,v)=>{if(a[i]&&a[i]!=='.'&&a[i]!=='K')a[i]=v};
+if(stage==='leader'||stage==='king'){
+ if(face==='south'&&j===7){set(5,'H');set(6,'h');set(7,'H');set(8,'H')}
+ if((face==='east'||face==='west')&&j===7){set(6,'H');set(7,'h');set(8,'H')}
+ if(face==='north'&&j>=9&&j<=14){for(let i=4;i<=9;i++)set(i,j===14&&stage==='king'?'l':i===4||i===9?'R':'r')}
+ if(face==='south'&&j>=10&&j<=14){set(4,'R');set(9,'R');if(j===14){set(5,'R');set(8,'R')}}
+ if((face==='east'||face==='west')&&j>=10&&j<=14){set(4,'R');set(5,'R')}
+}
+if(stage==='warrior'&&j===10&&face!=='north'){set(4,'L');set(9,'L')}
+if(stage==='king'){if(j===9){set(4,'l');set(9,'l')}if(j===12){set(6,'l');set(7,'l')}if(j===14){set(5,'l');set(8,'l')}}
+return a.join('')})}
+function drawDavid(a,b,face,mirror,stage,gait,bob){const def=DAVID_STAGES[stage],rows=heroSpriteRows(face,stage),pal={...HERO_PALETTE,...def.palette};let w=def.width,h=def.height,originX=a-7*w,originY=b+14-18*h+bob;
+shadow(a,b+13,stage==='leader'||stage==='king'?14:13);
+rows.forEach((row,j)=>[...row].forEach((p,i)=>{if(pal[p])r(originX+(mirror?row.length-1-i:i)*w,originY+j*h+(j>=15?(i<7?gait:-gait):0),w,h,pal[p])}));
+if(stage==='warrior'&&face==='south'){r(a-8,b+2+bob,4,3,'#b8955c');r(a+5,b+2+bob,4,3,'#b8955c')}
+if(stage==='leader'||stage==='king'){let edge=stage==='king'?'#e0b65c':'#963d30';if(face==='north'){r(a-7,b+6+bob,14,2,edge)}else if(face==='south'){r(a-9,b+4+bob,2,7,edge);r(a+7,b+4+bob,2,7,edge)}else{r(a+(mirror?5:-7),b+3+bob,2,8,edge)}}
+if(stage==='king'&&face!=='north'){r(a+(face==='south'?0:mirror?3:-3),b-3+bob,3,3,'#f1cc75')}
+}
+function faceFor(a,b){return Math.abs(a)>Math.abs(b)?(a<0?'west':'east'):(b<0?'north':'south')}
+function pixels(rows,pal,a,b,scale=2,mirror=false,shift=()=>0){rows.forEach((row,j)=>{[...row].forEach((p,i)=>{if(pal[p])r(a+(mirror?row.length-1-i:i)*scale,b+j*scale+shift(i,j),scale,scale,pal[p])})})}
+function shadow(a,b,w=13){g.fillStyle='#0004';g.beginPath();g.ellipse(a,b,w,4,0,0,Math.PI*2);g.fill()}
+function crook(a,b,angle,reinforced=false){g.save();g.translate(a,b);g.rotate(angle);r(-2,-16,4,30,'#402c20');r(-1,-15,2,28,'#c08a47');r(0,-19,6,4,'#402c20');r(1,-18,5,2,'#d5a25b');r(5,-16,3,6,'#402c20');r(5,-15,1,4,'#e5b975');if(reinforced){r(-2,-5,4,3,'#bab29a');r(-2,2,4,3,'#bab29a')}g.restore()}
+// Role-explicit NPC designs; no role is inferred from map coordinates.
+const NPC_ROLES={
+ jesse:{label:'Jesse',robe:'#85734e',light:'#bca477',hair:'#80766a',hairlight:'#c6b8a0',beard:true,head:'wrap',trim:'#b5a178'},
+ samuel:{label:'Samuel',robe:'#705b82',light:'#a48caf',hair:'#9a9381',hairlight:'#d7cbb3',beard:true,head:'wrap',trim:'#d9bc7f'},
+ saul:{label:'Saul',robe:'#4e567d',light:'#8899be',hair:'#483125',hairlight:'#79563a',beard:true,head:'royal',trim:'#e0b76b',size:2.2},
+ jonathan:{label:'Jonathan',robe:'#466f70',light:'#80aaa0',hair:'#5d3928',hairlight:'#aa7350',head:'band',trim:'#c6ad72'},
+ ahimelech:{label:'Ahimelech',robe:'#a99b82',light:'#e8d8b5',hair:'#8a8071',hairlight:'#d8cbb5',beard:true,head:'wrap',trim:'#a28051'},
+ abiathar:{label:'Abiathar',robe:'#a59c83',light:'#e7d7b3',hair:'#5c4434',hairlight:'#9c7859',beard:true,head:'wrap',trim:'#8d754c'},
+ elder:{label:'Elder',robe:'#766787',light:'#ab94b2',hair:'#918577',hairlight:'#d8cab4',beard:true,head:'wrap',trim:'#d4b88a'},
+ guard:{label:'Guard',robe:'#685c52',light:'#a99a7e',hair:'#46382d',hairlight:'#7f6b50',head:'helmet',trim:'#baaa83',size:2.1},
+ fighter:{label:'Companion',robe:'#596e77',light:'#8aa6aa',hair:'#513527',hairlight:'#936444',beard:true,head:'band',trim:'#b39b67'},
+ guide:{label:'Egyptian servant',robe:'#8e8461',light:'#c7b888',hair:'#47392e',hairlight:'#78604a',head:'none',trim:'#a79162',size:1.9},
+ captive:{label:'Captive',robe:'#82634f',light:'#c29d7a',hair:'#583d2d',hairlight:'#92714e',head:'wrap',trim:'#c5ac83',size:1.8},
+ olive:{label:'Olive keeper',robe:'#597448',light:'#98aa6b',hair:'#614b31',hairlight:'#ac8e5d',head:'wrap',trim:'#b9a37a'},
+ water:{label:'Water carrier',robe:'#477a88',light:'#8db2b7',hair:'#51392b',hairlight:'#8b6343',head:'wrap',trim:'#bd9b68'},
+ villager:{label:'Villager',robe:'#7e6f54',light:'#b4a07a',hair:'#64432e',hairlight:'#95653e',head:'none',trim:'#a68d62'}
+};
+function drawNPC(a,b,role='villager',face='south',moving=false){if(role==='david'){drawDavid(a,b,face,face==='west','leader',0,0);return}const v=NPC_ROLES[role]||NPC_ROLES.villager,scale=v.size||2,mirror=face==='west',rows=HERO_ROWS[mirror?'east':face]||HERO_ROWS.south,phase=moving?Math.floor(tick/5)%4:0,bob=phase===1?-1:0;
+const pal={...HERO_PALETTE,H:v.hair,h:v.hairlight,B:v.head==='none'?v.hair:v.trim,R:v.robe,r:v.light,T:v.robe,t:v.light,L:'#68503b',l:v.trim};
+shadow(a,b+13,scale*6);pixels(rows,pal,a-7*scale,b+14-18*scale+bob,scale,mirror,(i,j)=>j>=15&&moving?(i<7?phase-1:1-phase):0);
+const top=b+14-18*scale+bob;
+if(v.beard&&face!=='north'){r(a-5,b-9+bob,10,5,v.hair);r(a-3,b-4+bob,6,3,v.hairlight)}
+if(v.head==='wrap'){r(a-9,top+4,18,4,v.light);r(a-10,top+8,4,10,v.robe);r(a+6,top+8,4,10,v.robe)}
+if(v.head==='royal'){r(a-10,top+4,20,3,'#6b492b');r(a-9,top+1,18,4,v.trim);r(a-2,top,4,4,'#f1d69b')}
+if(v.head==='helmet'){r(a-10,top+2,20,6,'#77736b');r(a-8,top+1,16,2,'#b5ada0');r(a-10,top+8,3,8,'#77736b')}
+if(role==='guard'||role==='fighter'){r(a+12,b-9+bob,3,24,'#91734e');r(a+12,b-13+bob,3,5,'#c7bba3')}
+if(role==='jesse'||role==='elder'||role==='samuel'){r(a+12,b-7,3,22,'#9e784b')}
+if(role==='water'){r(a+9,b+3,7,9,'#bc8750');r(a+11,b+1,3,3,'#d7ac76')}
+}
+const names=['shepherd','warrior','leader','king',...Object.keys(NPC_ROLES)];function paint(){g.fillStyle='#142c38';g.fillRect(0,0,480,870);g.font='11px Georgia';g.fillStyle='#ffe0a0';['Front','Back','Right','Left'].forEach((f,i)=>g.fillText(f,170+i*78,16));names.forEach((name,j)=>{let y=45+j*46;g.fillStyle=j%2?'#223e49':'#1b3541';g.fillRect(0,y-22,480,46);g.fillStyle='#ffe0a0';g.fillText(DAVID_STAGES[name]?.label||NPC_ROLES[name].label,8,y+4);['south','north','east','west'].forEach((f,i)=>{let a=184+i*78,b=y+1;g.save();g.translate(a,b);g.scale(1,1);if(DAVID_STAGES[name])drawDavid(0,0,f,f==='west',name,walking?Math.floor(tick/4)%4-2:0,0);else drawNPC(0,0,name,f,walking);g.restore()})});tick++;requestAnimationFrame(paint)}document.querySelector('#walk').onclick=()=>walking=!walking;paint();</script></html>
